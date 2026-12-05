@@ -122,19 +122,26 @@ function element(tag, text, className) {
     if (className) node.className = className;
     return node;
 }
-const productImages = new Map();
 let previewQueue = Promise.resolve();
-function displayProductImage(link, url) {
+async function displayProductImage(link, url) {
     const src = ListProductPreview.imageUrl(url);
+    await ListProductCache.ready;
     if (!src || !link.isConnected || !sameAccount()) return;
     const image = element('img', undefined, 'item-preview');
     image.alt = '';
     image.loading = 'lazy';
     image.decoding = 'async';
     image.referrerPolicy = 'no-referrer';
-    image.addEventListener('error', () => image.remove(), {
-        once: true,
-    });
+    image.addEventListener(
+        'error',
+        () => {
+            ListProductCache.forget(src);
+            image.remove();
+        },
+        {
+            once: true,
+        }
+    );
     image.src = src;
     link.prepend(image);
 }
@@ -149,7 +156,7 @@ const productObserver = new IntersectionObserver(
             previewQueue = previewQueue
                 .then(async () => {
                     if (!link.isConnected || !sameAccount()) return;
-                    if (!productImages.has(url)) {
+                    const image = await ListProductCache.resolve(url, async () => {
                         const result = await BudgetSpaces.api(
                             'productPreview',
                             {
@@ -157,9 +164,9 @@ const productObserver = new IntersectionObserver(
                             },
                             listsSession
                         );
-                        productImages.set(url, result.image);
-                    }
-                    displayProductImage(link, productImages.get(url));
+                        return result.image;
+                    });
+                    displayProductImage(link, image);
                 })
                 .catch(() => {
                     /* 取得できない場合は商品リンクだけを残す */
@@ -358,8 +365,6 @@ function renderItems(kind) {
             const page = ListProductPreview.pageUrl(value.url);
             if (image && /\.(?:jpe?g|png|webp|gif|avif)(?:\?|$)/i.test(image))
                 displayProductImage(productLink, image);
-            else if (page && productImages.has(page))
-                displayProductImage(productLink, productImages.get(page));
             else if (page) {
                 productLink.dataset.preview = page;
                 productObserver.observe(productLink);
