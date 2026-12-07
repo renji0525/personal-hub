@@ -31,7 +31,7 @@ window.BudgetSpaces = (() => {
             return null;
         }
     }
-    function selected(userId, page = boundPage) {
+    function selected(userId, page = boundPage, { readOnly = false } = {}) {
         try {
             const key = selectionKey(userId, page);
             let raw = localStorage.getItem(key);
@@ -39,7 +39,7 @@ window.BudgetSpaces = (() => {
             if (raw === null) {
                 raw = localStorage.getItem(legacyKey(userId)) || 'null';
                 try {
-                    localStorage.setItem(key, raw);
+                    if (!readOnly) localStorage.setItem(key, raw);
                 } catch (error) {
                     /* 保存できない場合も以前の選択を読み込む */
                 }

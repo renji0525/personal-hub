@@ -2,6 +2,96 @@
 .welcome {
     margin-bottom: 10px;
 }
+/* 保存済みデータの概要。スマホでは既存ナビと同じ幅で縦に並べる。 */
+.today-section {
+    margin-bottom: var(--section-gap);
+}
+.today-heading {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+.today-heading h2 {
+    margin: 0;
+    font-size: 22px;
+}
+.today-heading time,
+.today-help,
+.today-scope,
+.today-item-detail,
+.today-card [role='status'] {
+    color: var(--muted);
+    font-size: 13px;
+}
+.today-help {
+    margin: 6px 0 16px;
+}
+.today-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--section-gap);
+}
+.today-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--panel-padding);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow-wrap: anywhere;
+}
+.today-card h3 {
+    margin: 0;
+    font-size: 17px;
+}
+.today-scope {
+    margin: 4px 0 0;
+}
+.today-card [role='status']:empty {
+    display: none;
+}
+.today-card[data-state='error'] [role='status'],
+.today-overdue {
+    color: var(--danger);
+}
+.today-card ol {
+    list-style: none;
+    padding: 0;
+    margin: 12px 0 16px;
+}
+.today-card li {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+.today-card li:first-child {
+    padding-top: 0;
+}
+.today-item-link {
+    display: block;
+    font-weight: 600;
+}
+.today-item-detail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 5px 0 0;
+}
+.today-due {
+    color: var(--accent);
+}
+.today-more {
+    margin-top: auto;
+    align-self: flex-start;
+    color: var(--accent);
+    font-size: 14px;
+}
+@media (max-width: 760px) {
+    .today-grid {
+        grid-template-columns: 1fr;
+    }
+}
 .account-panel {
     margin-bottom: var(--section-gap);
 }
