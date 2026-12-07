@@ -1,12 +1,14 @@
 // ホーム用の読み取りモデル。既存の端末データだけを参照し、同期・移行・書き込みは行わない。
 var HubToday = (() => {
+    const tokyoDateFormatter = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Asia/Tokyo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+    });
+
     function date(now = new Date()) {
-        const parts = new Intl.DateTimeFormat('en-US', {
-            timeZone: 'Asia/Tokyo',
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit',
-        }).formatToParts(now);
+        const parts = tokyoDateFormatter.formatToParts(now);
         const part = (type) => parts.find((value) => value.type === type).value;
         return `${part('year')}-${part('month')}-${part('day')}`;
     }
@@ -75,20 +77,20 @@ var HubToday = (() => {
                 !['title', 'channelName', 'published', 'channelId', 'url'].every(
                     (key) => typeof video[key] === 'string'
                 ) ||
-                !Number.isFinite(Date.parse(video.published)) ||
                 !channels.has(video.channelId)
             )
                 throw new Error('動画の保存内容を確認してください。');
+            const publishedAt = Date.parse(video.published);
+            if (!Number.isFinite(publishedAt))
+                throw new Error('動画の保存内容を確認してください。');
             const url = videoLink(video.url);
             if (pending[video.channelId]?.subscribed === false) continue;
-            if (!unique.has(url)) unique.set(url, { ...video, url });
+            if (!unique.has(url)) unique.set(url, { video: { ...video, url }, publishedAt });
         }
         return [...unique.values()]
-            .sort(
-                (a, b) =>
-                    Date.parse(b.published) - Date.parse(a.published) || a.url.localeCompare(b.url)
-            )
-            .slice(0, 3);
+            .sort((a, b) => b.publishedAt - a.publishedAt || a.video.url.localeCompare(b.video.url))
+            .slice(0, 3)
+            .map(({ video }) => video);
     }
     function readYoutube(storage, session) {
         // RSS本体の起動処理は購読・既読の送信を伴うため呼ばず、同じユーザー別キャッシュを読む。

@@ -33,11 +33,9 @@ var ListsModel = (() => {
                 throw new Error(
                     '行くところの名前は1〜120文字、メモは500文字以内で入力してください。'
                 );
-            throw new Error(
-                value?.kind === 'note'
-                    ? 'タイトルは120文字、本文は5000文字以内で入力してください。'
-                    : 'タイトルは1〜120文字、メモは500文字以内で入力してください。'
-            );
+            if (value?.kind === 'note')
+                throw new Error('タイトルは120文字、本文は5000文字以内で入力してください。');
+            throw new Error('タイトルは1〜120文字、メモは500文字以内で入力してください。');
         }
         if (
             typeof value.dueDate !== 'string' ||

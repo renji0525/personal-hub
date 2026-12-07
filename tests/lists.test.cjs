@@ -62,5 +62,10 @@ test('大きなリンクとメモを含む操作はリクエスト上限内へ�
     let state = initial();
     for (let i = 0; i < 20; i++) state = local.edit(state, { type: 'itemSave', value: { ...item('wish_item' + i, 'wish'), note: 'メ'.repeat(500), url: 'https://example.com/' + 'x'.repeat(970) } });
     const packet = local.packet(state);
-    assert.ok(packet.request.operations.length < 20); assert.ok(JSON.stringify(packet.request).length < 20000);
+    const sent = packet.request.operations;
+    assert.ok(sent.length > 1 && sent.length < 20);
+    assert.deepEqual(sent, state.pending.slice(0, sent.length));
+    assert.ok(JSON.stringify(sent).length <= 16000);
+    assert.ok(JSON.stringify(state.pending.slice(0, sent.length + 1)).length > 16000);
+    assert.ok(JSON.stringify(packet.request).length < 20000);
 });

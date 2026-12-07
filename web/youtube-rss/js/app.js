@@ -500,24 +500,11 @@ function renderVideos(append = false) {
             : '表示する動画はありません。';
         container.appendChild(empty);
     }
+    const template = document.getElementById('video-card-template');
     displayList.forEach((v) => {
-        const card = document.createElement('div');
+        const card = template.content.firstElementChild.cloneNode(true);
         card.dataset.videoId = v.id;
-        card.className = `video-card ${v.watched ? 'watched' : ''}`; // 既読なら薄くするCSSを適用
-        card.innerHTML = `
-            <a target="_blank" rel="noopener noreferrer" class="thumb-wrapper">
-                <img loading="lazy" decoding="async" alt="">
-            </a>
-            <div class="video-info">
-                <div class="video-title"></div>
-                <div class="channel-name"></div>
-                <div class="meta-row">
-                    <label class="watched-toggle">
-                        <input type="checkbox"> 既読
-                    </label>
-                    <span></span>
-                </div>
-            </div>`;
+        card.classList.toggle('watched', v.watched);
         const link = card.querySelector('a');
         link.href = safeURL(v.url);
         link.addEventListener('click', () => setWatched(v.id, true));

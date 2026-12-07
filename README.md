@@ -35,13 +35,14 @@ YouTube RSSの追加欄は、UCから始まるチャンネルID、youtube.com/ch
 `web/index.html` をブラウザで開きます。ビルド不要です。クラウド同期にはGASと共通ログインを使用します。
 
 ```powershell
-node --test tests/*.test.cjs
-node --check web/shared/js/auth.js
-node --check web/top/js/app.js
-node --check web/youtube-rss/js/app.js
-node --check web/youtube-rss/js/sync.js
-node --check web/budget/js/app.js
+pnpm install --frozen-lockfile
+pnpm run test:web
+pnpm run format:check
 ```
+
+GASのローカルソースもある環境では`pnpm test`でWebとGASを一括検証できます。開発規約は[CONTRIBUTING.md](CONTRIBUTING.md)を参照してください。
+
+ホームの「今日」は保存済みの期限切れ・当日期限のタスクとRSS新着を各3件表示します。タスクはリストで選択中の保存先を参照し、日本時間で判定します。
 
 ## 保存・通信
 

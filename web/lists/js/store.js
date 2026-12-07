@@ -3,6 +3,10 @@
 var ListsLocal = (() => {
     const merge =
         typeof HubMerge !== 'undefined' ? HubMerge : require('../../shared/js/sync-merge.js');
+    const syncPacket =
+        typeof HubSyncPacket !== 'undefined'
+            ? HubSyncPacket
+            : require('../../shared/js/sync-packet.js');
     const views = new WeakMap();
     const key = (scope) => 'personal_hub_lists_v1:' + scope;
     function create(state) {
@@ -103,56 +107,15 @@ var ListsLocal = (() => {
     }
     // 送信単位を固定する。同じIDと本文を保持し、応答喪失後の重複適用を防ぐ。
     function packet(local) {
-        let flight = local.flight;
-        if (!flight) {
-            let count = Math.min(20, local.pending.length);
-            let operations = merge.prepare(
-                local.base,
-                local.pending.slice(0, count),
-                ListsModel.apply
-            );
-            while (count > 1 && JSON.stringify(operations).length > 16000)
-                operations = merge.prepare(
-                    local.base,
-                    local.pending.slice(0, --count),
-                    ListsModel.apply
-                );
-            if (JSON.stringify(operations).length > 18000)
-                throw new Error('同期データが大きすぎます。内容を確認してください。');
-            flight = {
-                id: crypto.randomUUID(),
-                count,
-                operations,
-            };
-        }
-        const next = {
-            ...local,
-            flight,
-        };
-        views.set(next, view(local));
-        return {
-            local: next,
-            request: {
-                revision: local.base.revision,
-                syncId: flight.id,
-                operations: flight.operations || local.pending.slice(0, flight.count),
-            },
-        };
+        const packet = syncPacket.packet(local, (base, operations) =>
+            merge.prepare(base, operations, ListsModel.apply)
+        );
+        views.set(packet.local, view(local));
+        return packet;
     }
     // 送信した件数だけを確認済みにし、送信中に増えた操作はpendingへ残す。
     function ack(local, result, count) {
-        const next = {
-            ...create(result),
-            pending: local.pending.slice(count),
-        };
-        // 応答に送信中の編集を重ねられない場合は、端末の送信元と編集をそのまま残す
-        try {
-            view(next);
-        } catch (error) {
-            error.code = 'LISTS_CONFLICT';
-            throw error;
-        }
-        return next;
+        return syncPacket.acknowledge(create(result), local.pending, count, view, 'LISTS_CONFLICT');
     }
     function withAssignees(local, assignees) {
         const next = {

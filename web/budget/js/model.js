@@ -84,13 +84,12 @@ var BudgetModel = (() => {
         };
         for (const key of ['categoryMiddleId', 'categorySmallId'])
             if (value[key]) result[key] = value[key];
-        for (const [key, label] of [
-            ['shop', '店舗名'],
-            ['productName', '商品名'],
-        ]) {
+        for (const key of ['shop', 'productName']) {
             if (value[key] === undefined) continue;
-            if (typeof value[key] !== 'string' || value[key].length > 80)
-                throw new Error(label + 'は80文字以内で入力してください。');
+            if (typeof value[key] !== 'string' || value[key].length > 80) {
+                if (key === 'shop') throw new Error('店舗名は80文字以内で入力してください。');
+                throw new Error('商品名は80文字以内で入力してください。');
+            }
             if (value[key].trim()) result[key] = value[key].trim();
         }
         if (value.attribution !== undefined) {

@@ -36,9 +36,10 @@ Webのモデル・共通比較ルール・入力解析を変更した場合は�
 
 ```powershell
 pnpm test
+pnpm run test:web
 ```
 
-このコマンドはWebとGASのNodeテストを実行します。GASはモックで、gasフォルダは既存方針によりGit対象外です。cloneだけの環境にはGASテストが揃わない点に注意してください。ブラウザ検証の方法はtests/browser/README.md、実際の結果と学習資料はObsidianのpersonal-hub_wikiに記録します。
+`pnpm test`はWebとGASのNodeテストを実行します。Gitから取得したWebだけの環境では`pnpm run test:web`を使用します。GASとブラウザのテストは`gas/tests/helpers/mock-server.cjs`のモックを共有します。ブラウザ検証の方法は`tests/browser/README.md`、実際の結果と学習資料はObsidianのpersonal-hub_wikiに記録します。
 
 ## GASの書式と公開関数
 
