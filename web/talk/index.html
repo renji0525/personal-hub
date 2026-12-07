@@ -90,14 +90,6 @@
         </header>
         <!-- このページ固有の表示と操作。各idはJavaScriptから参照する。 -->
         <main id="main" class="workspace">
-            <div id="budgetSpaceBar" class="budget-space-bar" aria-label="共有スペースの選択">
-                <strong id="budgetSpaceName">個人用</strong
-                ><button id="budgetSpaceSettings" type="button" class="quiet">共有の設定</button
-                ><button id="budgetSpacePersonal" type="button" class="quiet">個人用に戻る</button>
-                <p id="budgetSpaceNotice" class="muted" role="status"
-                    >未同期の変更は元のスペースに残ります。</p
-                >
-            </div>
             <div class="page-heading"
                 ><h1
                     ><img
@@ -112,6 +104,15 @@
                     ><button id="reloadButton" class="quiet" hidden>画面を開き直す</button></div
                 ></div
             >
+            <div id="budgetSpaceBar" class="budget-space-bar" aria-label="共有スペースの選択">
+                <strong id="budgetSpaceName">個人用</strong
+                ><button id="budgetSpaceSettings" type="button" class="quiet">共有の設定</button
+                ><button id="budgetSpacePersonal" type="button" class="quiet">個人用に戻る</button>
+                <p id="budgetSpaceNotice" class="muted" role="status"
+                    >未同期の変更は元のスペースに残ります。</p
+                >
+            </div>
+
             <p id="status" class="sync-status" role="status" aria-live="polite">読み込み中…</p>
             <p class="muted">未読・既読はこの端末の自分用です。相手には送信されません。</p>
             <section

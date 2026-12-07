@@ -182,7 +182,10 @@ window.BudgetSpaces = (() => {
         panel.id = 'budgetSpacePanel';
         panel.setAttribute('role', 'tabpanel');
         const main = document.getElementById('main');
-        for (const child of [...main.children]) if (child !== bar) panel.append(child);
+        // ページ見出しは共通のまま、共有先で切り替わる本文だけをタブパネルに入れる。
+        for (const child of [...main.children]) {
+            if (child !== bar && !child.classList.contains('page-heading')) panel.append(child);
+        }
         main.append(panel);
         let request = null;
         function fetchSpaces() {

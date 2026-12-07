@@ -101,21 +101,6 @@
 
         <!-- このページ固有の表示と操作。各idはJavaScriptから参照する。 -->
         <main id="main" class="workspace">
-            <div id="budgetSpaceBar" class="budget-space-bar" aria-label="共有スペースの選択">
-                <strong id="budgetSpaceName">個人用</strong
-                ><button id="budgetSpaceSettings" type="button" class="quiet">共有の設定</button
-                ><button id="budgetSpacePersonal" type="button" class="quiet">個人用に戻る</button>
-                <p id="budgetSpaceNotice" class="muted" role="status"
-                    >未同期の変更は元のスペースに残ります。</p
-                >
-            </div>
-            <a
-                id="inventoryReminder"
-                class="inventory-reminder"
-                href="../inventory/index.html"
-                role="status"
-                hidden
-            ></a>
             <div class="page-heading">
                 <h1
                     ><img
@@ -133,6 +118,22 @@
                     ></div
                 >
             </div>
+            <div id="budgetSpaceBar" class="budget-space-bar" aria-label="共有スペースの選択">
+                <strong id="budgetSpaceName">個人用</strong
+                ><button id="budgetSpaceSettings" type="button" class="quiet">共有の設定</button
+                ><button id="budgetSpacePersonal" type="button" class="quiet">個人用に戻る</button>
+                <p id="budgetSpaceNotice" class="muted" role="status"
+                    >未同期の変更は元のスペースに残ります。</p
+                >
+            </div>
+            <a
+                id="inventoryReminder"
+                class="inventory-reminder"
+                href="../inventory/index.html"
+                role="status"
+                hidden
+            ></a>
+
             <div class="month-toolbar">
                 <div class="period-toggle" role="group" aria-label="表示形式">
                     <button id="monthView" type="button" aria-pressed="true">月</button>

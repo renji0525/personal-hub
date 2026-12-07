@@ -94,6 +94,23 @@
 
         <!-- このページ固有の表示と操作。各idはJavaScriptから参照する。 -->
         <main id="main" class="workspace">
+            <div class="page-heading home-heading"
+                ><div class="home-title"
+                    ><h1
+                        ><img
+                            class="heading-icon"
+                            src="../shared/icons/hub.svg"
+                            width="42"
+                            height="42"
+                            alt=""
+                        />ホーム</h1
+                    ><div class="account-heading">
+                        <p id="accountStatus" role="status" aria-live="polite"
+                            >ログイン情報を確認中…</p
+                        >
+                    </div></div
+                ></div
+            >
             <a
                 id="inventoryReminder"
                 class="inventory-reminder"
@@ -101,47 +118,8 @@
                 role="status"
                 hidden
             ></a>
-            <div class="welcome"><h1>ホーム</h1></div>
-            <section id="today" class="today-section" aria-labelledby="today-heading" hidden>
-                <div class="today-heading"
-                    ><h2 id="today-heading">今日</h2><time id="today-date"></time
-                ></div>
-                <p class="today-help"
-                    >この端末に保存済みのデータを表示しています。最新の情報は各一覧で同期できます。</p
-                >
-                <div class="today-grid">
-                    <article
-                        id="today-tasks"
-                        class="today-card"
-                        aria-labelledby="today-tasks-heading"
-                    >
-                        <h3 id="today-tasks-heading">タスク</h3>
-                        <p class="today-scope"></p>
-                        <p role="status" aria-live="polite">読み込み中…</p>
-                        <ol></ol>
-                        <a class="today-more" href="../lists/index.html"
-                            >やる事リストを開く <span aria-hidden="true">→</span></a
-                        >
-                    </article>
-                    <article
-                        id="today-youtube"
-                        class="today-card"
-                        aria-labelledby="today-youtube-heading"
-                    >
-                        <h3 id="today-youtube-heading">YouTube</h3>
-                        <p class="today-scope">保存済みの新着</p>
-                        <p role="status" aria-live="polite">読み込み中…</p>
-                        <ol></ol>
-                        <a class="today-more" href="../youtube-rss/index.html"
-                            >YouTubeの一覧へ <span aria-hidden="true">→</span></a
-                        >
-                    </article>
-                </div>
-            </section>
+
             <section class="account-panel" aria-label="共通アカウント">
-                <div class="account-heading">
-                    <p id="accountStatus" role="status" aria-live="polite">ログイン情報を確認中…</p>
-                </div>
                 <form id="accountForm" hidden>
                     <h2 id="accountTitle">ログイン</h2>
                     <p class="muted" id="accountHelp"></p>
@@ -228,7 +206,58 @@
                     >
                 </form>
             </section>
-            <nav id="tools" aria-label="ツール一覧" hidden>
+            <section id="today" class="today-section" aria-labelledby="today-heading" hidden>
+                <div class="today-heading"
+                    ><h2 id="today-heading">今日</h2><time id="today-date"></time
+                ></div>
+                <p class="today-help"
+                    >この端末に保存済みのデータを表示しています。最新の情報は各一覧で同期できます。</p
+                >
+                <div class="today-grid">
+                    <article
+                        id="today-tasks"
+                        class="today-card"
+                        aria-labelledby="today-tasks-heading"
+                    >
+                        <h3 id="today-tasks-heading"
+                            ><img
+                                src="../shared/icons/lists.svg"
+                                width="28"
+                                height="28"
+                                alt=""
+                            />タスク</h3
+                        >
+                        <p class="today-scope"></p>
+                        <p role="status" aria-live="polite">読み込み中…</p>
+                        <ol></ol>
+                        <a class="today-more" href="../lists/index.html"
+                            >やる事リストを開く <span aria-hidden="true">→</span></a
+                        >
+                    </article>
+                    <article
+                        id="today-youtube"
+                        class="today-card"
+                        aria-labelledby="today-youtube-heading"
+                    >
+                        <h3 id="today-youtube-heading"
+                            ><img
+                                src="../shared/icons/youtube.svg"
+                                width="28"
+                                height="28"
+                                alt=""
+                            />YouTube</h3
+                        >
+                        <p class="today-scope">保存済みの新着</p>
+                        <p role="status" aria-live="polite">読み込み中…</p>
+                        <ol></ol>
+                        <a class="today-more" href="../youtube-rss/index.html"
+                            >YouTubeの一覧へ <span aria-hidden="true">→</span></a
+                        >
+                    </article>
+                </div>
+            </section>
+            <nav id="tools" aria-labelledby="tools-heading" hidden>
+                <h2 id="tools-heading">ツール</h2>
                 <a
                     class="tool-link video-tool"
                     href="../youtube-rss/index.html"

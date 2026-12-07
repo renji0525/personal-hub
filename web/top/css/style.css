@@ -1,6 +1,12 @@
 /* ページ固有のスタイル：レイアウトと見た目を定義する。状態の切り替えはHTMLの属性・クラスから受け取る。 */
-.welcome {
-    margin-bottom: 10px;
+.home-heading {
+    padding: clamp(18px, 3vw, 36px);
+}
+.home-title {
+    min-width: 0;
+}
+.home-title .account-heading {
+    margin-top: 8px;
 }
 /* 保存済みデータの概要。スマホでは既存ナビと同じ幅で縦に並べる。 */
 .today-section {
@@ -10,11 +16,17 @@
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
-    gap: 14px;
+    justify-content: space-between;
+    gap: 6px 14px;
 }
-.today-heading h2 {
+.today-heading h2,
+#tools-heading {
     margin: 0;
-    font-size: 22px;
+    font-size: clamp(19px, 2.6vw, 24px);
+}
+.today-heading time {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
 }
 .today-heading time,
 .today-help,
@@ -30,7 +42,7 @@
 .today-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--section-gap);
+    gap: clamp(12px, 2vw, 24px);
 }
 .today-card {
     display: flex;
@@ -40,11 +52,18 @@
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--surface);
+    box-shadow: var(--panel-shadow);
     overflow-wrap: anywhere;
 }
 .today-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin: 0;
     font-size: 17px;
+}
+.today-card h3 img {
+    flex: none;
 }
 .today-scope {
     margin: 4px 0 0;
@@ -82,6 +101,10 @@
     color: var(--accent);
 }
 .today-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
     margin-top: auto;
     align-self: flex-start;
     color: var(--accent);
@@ -91,9 +114,18 @@
     .today-grid {
         grid-template-columns: 1fr;
     }
+    .today-card ol {
+        margin-block: 10px 6px;
+    }
+    .today-card li {
+        padding-block: 8px;
+    }
 }
 .account-panel {
     margin-bottom: var(--section-gap);
+}
+.account-panel:not(:has(form:not([hidden]))) {
+    display: none;
 }
 #accountStatus {
     margin: 0;
@@ -102,12 +134,13 @@
 }
 #accountForm,
 #resetPasswordForm {
-    max-width: 440px;
-    margin-top: 16px;
+    max-width: 460px;
+    margin-inline: auto;
     padding: var(--panel-padding);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--surface);
+    box-shadow: var(--panel-shadow);
 }
 form h2 {
     font-size: 21px;
@@ -147,6 +180,9 @@ small {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--section-gap);
 }
+#tools-heading {
+    grid-column: 1/-1;
+}
 .tool-link {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -157,6 +193,7 @@ small {
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--surface);
+    box-shadow: var(--panel-shadow);
     transition:
         background 0.18s,
         border-color 0.18s;

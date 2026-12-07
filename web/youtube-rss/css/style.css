@@ -114,8 +114,7 @@ main {
 }
 .page-heading {
     flex-shrink: 0;
-    margin: 0;
-    padding: var(--section-gap) var(--gutter) 16px;
+    margin: var(--section-gap) var(--gutter) 12px;
 }
 .count {
     display: inline-block;
@@ -340,7 +339,7 @@ main {
         padding: 8px var(--gutter);
         border-right: 0;
         border-bottom: 1px solid var(--line);
-        gap: 14px;
+        gap: 8px;
     }
     .sidebar-top {
         grid-column: 1;
@@ -383,9 +382,14 @@ main {
     }
     .video-actions {
         width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .video-actions button {
+        padding-inline: 6px;
     }
     .unread-filter {
-        margin-left: auto;
+        justify-content: center;
     }
     #video-container {
         overflow: visible;
@@ -397,7 +401,7 @@ main {
 /* 画面幅や利用環境に応じて配置を切り替える。 */
 @media (max-width: 380px) {
     #video-container {
-        padding-inline: 16px;
+        padding-inline: var(--gutter);
     }
     .unread-filter {
         padding-inline: 3px;
@@ -430,7 +434,7 @@ main {
 }
 
 /* 画面幅や利用環境に応じて配置を切り替える。 */
-@media (max-width: 480px) {
+@media (max-width: 760px) {
     .channel-add input {
         font-size: 16px;
     }

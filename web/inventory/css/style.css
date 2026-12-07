@@ -65,7 +65,7 @@ form label {
     overflow-wrap: anywhere;
 }
 .product.due {
-    border-color: var(--caution);
+    border-inline-start: 3px solid var(--caution);
 }
 .product h2 {
     margin: 8px 0;
@@ -102,5 +102,8 @@ form label {
 @media (max-width: 480px) {
     form .pair label {
         margin-block: 8px;
+    }
+    .product .actions button {
+        flex: 1 1 auto;
     }
 }

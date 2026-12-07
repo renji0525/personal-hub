@@ -3,9 +3,9 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
-    gap: 4px 8px;
+    gap: 6px 8px;
     margin: 0 0 var(--section-gap);
-    padding: 8px 12px;
+    padding: 10px clamp(10px, 1.6vw, 18px);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--surface);
@@ -26,7 +26,8 @@
     gap: 6px;
     min-width: 0;
     overflow-x: auto;
-    padding: 3px;
+    padding: 4px 1px;
+    scrollbar-width: thin;
 }
 .budget-space-tab {
     flex: none;
@@ -48,6 +49,7 @@
     background: var(--accent-soft);
     color: var(--accent);
     border-color: var(--accent);
+    font-weight: 700;
 }
 #budgetSpaceTabsStatus:empty {
     display: none;
@@ -102,4 +104,12 @@
 }
 .budget-space-card li button {
     margin-left: 0.6rem;
+}
+@media (max-width: 480px) {
+    .budget-space-bar strong {
+        font-size: 13px;
+    }
+    .budget-space-dialog form > button {
+        flex: 1 1 auto;
+    }
 }

@@ -95,15 +95,7 @@
         </header>
         <!-- このページ固有の表示と操作。各idはJavaScriptから参照する。 -->
         <main id="main" class="workspace"
-            ><div id="budgetSpaceBar" class="budget-space-bar" aria-label="共有スペースの選択">
-                <strong id="budgetSpaceName">個人用</strong
-                ><button id="budgetSpaceSettings" type="button" class="quiet">共有の設定</button
-                ><button id="budgetSpacePersonal" type="button" class="quiet">個人用に戻る</button>
-                <p id="budgetSpaceNotice" class="muted" role="status"
-                    >未同期の変更は元のスペースに残ります。</p
-                >
-            </div>
-            <div class="page-heading"
+            ><div class="page-heading"
                 ><h1
                     ><img
                         class="heading-icon"
@@ -114,6 +106,15 @@
                     />メモ</h1
                 ><button id="addNote" data-edit disabled>メモを書く</button></div
             >
+            <div id="budgetSpaceBar" class="budget-space-bar" aria-label="共有スペースの選択">
+                <strong id="budgetSpaceName">個人用</strong
+                ><button id="budgetSpaceSettings" type="button" class="quiet">共有の設定</button
+                ><button id="budgetSpacePersonal" type="button" class="quiet">個人用に戻る</button>
+                <p id="budgetSpaceNotice" class="muted" role="status"
+                    >未同期の変更は元のスペースに残ります。</p
+                >
+            </div>
+
             <div class="toolbar page-actions"
                 ><button id="syncButton" class="quiet" disabled>同期する</button
                 ><button id="exportButton" class="quiet" disabled>バックアップ</button

@@ -1,28 +1,30 @@
-/* 共通スタイル：レイアウトと見た目を定義する。状態の切り替えはHTMLの属性・クラスから受け取る。 */
-/* 全ページで配色・文字・操作部品を共有する */
 /* 共通の色・余白・角丸をCSS変数で定義し、ページ間の見た目を揃える。 */
 :root {
     color-scheme: dark;
-    --bg: #10171e;
-    --chrome: #141e27;
-    --surface: #19242e;
-    --surface-raised: #202e3a;
-    --text: #f0f4f5;
-    --muted: #a5b6c5;
-    --line: #334454;
-    --accent: #a9e6cc;
-    --accent-ink: #112d25;
-    --accent-soft: #243d38;
+    --bg: #101620;
+    --chrome: #131b27;
+    --surface: #192331;
+    --surface-raised: #222f40;
+    --text: #f4f7fc;
+    --muted: #afbdcf;
+    --line: #374658;
+    --control-line: #64778e;
+    --accent: #a3ebd4;
+    --accent-ink: #102c24;
+    --accent-soft: #223e3c;
+    --headline-surface: #1f3544;
+    --panel-shadow: 0 14px 34px -24px #000b;
+    --dialog-scrim: #080c16b8;
     --danger: #ffaba4;
     --info: #a9c9f2;
     --caution: #e9c487;
-    --radius: 16px;
-    --control-radius: 10px;
-    --content-width: 1160px;
-    --gutter: clamp(16px, 3vw, 40px);
-    --section-gap: clamp(16px, 2.4vw, 28px);
+    --radius: 18px;
+    --control-radius: 11px;
+    --content-width: 1200px;
+    --gutter: clamp(12px, 3vw, 40px);
+    --section-gap: clamp(14px, 2vw, 26px);
     --panel-padding: clamp(16px, 2.4vw, 26px);
-    --mobile-nav-height: calc(62px + env(safe-area-inset-bottom, 0px));
+    --mobile-nav-height: calc(66px + env(safe-area-inset-bottom, 0px));
     font-family: Inter, 'Segoe UI', 'Yu Gothic UI', Meiryo, sans-serif;
     background: var(--bg);
     color: var(--text);
@@ -37,9 +39,13 @@
     --text: #233730;
     --muted: #566d64;
     --line: #d3dfd6;
+    --control-line: #75877f;
     --accent: #236b53;
     --accent-ink: #fff;
     --accent-soft: #e2eee4;
+    --headline-surface: #e2eee8;
+    --panel-shadow: 0 14px 34px -24px #173e3754;
+    --dialog-scrim: #16241e83;
     --danger: #a43b32;
     --info: #225a91;
     --caution: #77480f;
@@ -101,7 +107,7 @@ textarea {
     width: 100%;
     min-width: 0;
     padding: 10px 12px;
-    border: 1px solid var(--line);
+    border: 1px solid var(--control-line);
     border-radius: var(--control-radius);
     background: var(--bg);
     color: var(--text);
@@ -130,7 +136,7 @@ summary:focus-visible {
 .secondary,
 .btn-utility {
     background: var(--surface);
-    border-color: var(--line);
+    border-color: var(--control-line);
     color: var(--text);
 }
 .quiet:hover,
@@ -146,7 +152,8 @@ summary:focus-visible {
     vertical-align: middle;
 }
 .workspace {
-    width: min(var(--content-width), calc(100% - var(--gutter) * 2));
+    --workspace-inset: var(--gutter);
+    width: min(var(--content-width), calc(100% - var(--workspace-inset) * 2));
     margin-inline: auto;
     padding-block: var(--section-gap) 56px;
 }
@@ -157,12 +164,16 @@ summary:focus-visible {
     flex-wrap: wrap;
     gap: 12px;
     margin: 0 0 var(--section-gap);
+    padding: clamp(14px, 2.2vw, 28px);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: linear-gradient(115deg, var(--headline-surface), var(--surface) 75%);
 }
 .page-heading h1 {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: clamp(9px, 1.5vw, 16px);
 }
 .page-heading .heading-icon {
     width: clamp(34px, 5vw, 42px);
@@ -173,18 +184,20 @@ summary:focus-visible {
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
+    min-width: 0;
 }
 .panel-surface {
     min-width: 0;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--surface);
+    box-shadow: var(--panel-shadow);
 }
 h1 {
     margin: 0;
-    font-size: clamp(24px, 3.4vw, 36px);
-    font-weight: 650;
-    line-height: 1.4;
+    font-size: clamp(24px, 3.4vw, 38px);
+    font-weight: 700;
+    line-height: 1.25;
     letter-spacing: -0.04em;
 }
 h2 {
@@ -252,16 +265,22 @@ h2 {
     white-space: nowrap;
 }
 dialog {
-    width: min(520px, calc(100% - 32px));
-    max-height: calc(100dvh - 32px);
+    --dialog-inset: clamp(10px, 3vw, 24px);
+    width: min(520px, calc(100% - var(--dialog-inset) * 2));
+    max-inline-size: calc(100% - var(--dialog-inset) * 2);
+    max-block-size: calc(
+        100dvh - var(--dialog-inset) * 2 - env(safe-area-inset-top, 0px) -
+            env(safe-area-inset-bottom, 0px)
+    );
     overflow: auto;
-    padding: 28px;
+    padding: clamp(16px, 4vw, 30px);
     color: var(--text);
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 20px;
     box-shadow: 0 32px 100px #0006;
     overscroll-behavior: contain;
+    scroll-padding-block: 12px;
     overflow-wrap: anywhere;
 }
 textarea {
@@ -276,24 +295,43 @@ dialog .actions,
 dialog .dialog-heading {
     flex-wrap: wrap;
 }
-/* 画面幅や利用環境に応じて配置を切り替える。 */
-@media (max-width: 480px) {
-    dialog {
-        padding: 18px;
-        border-radius: 16px;
-        max-height: calc(100dvh - 24px);
+dialog h2 {
+    font-size: clamp(18px, 2.5vw, 23px);
+    line-height: 1.4;
+}
+@media (max-width: 760px) {
+    .workspace {
+        --workspace-inset: max(
+            var(--gutter),
+            env(safe-area-inset-left, 0px),
+            env(safe-area-inset-right, 0px)
+        );
+        padding-bottom: 28px;
+    }
+    .page-heading {
+        gap: 10px;
     }
     input:not([type='checkbox']),
     select,
     textarea {
+        /* iOSでも入力欄へのフォーカスで拡大しにくい文字サイズにする。 */
         font-size: 16px;
+    }
+}
+/* 画面幅や利用環境に応じて配置を切り替える。 */
+@media (max-width: 480px) {
+    dialog {
+        border-radius: 16px;
+    }
+    dialog .actions > button {
+        flex: 1 1 auto;
     }
     dialog .pair {
         grid-template-columns: minmax(0, 1fr);
     }
 }
 dialog::backdrop {
-    background: #061019c9;
+    background: var(--dialog-scrim);
 }
 ::selection {
     background: var(--accent);
@@ -333,8 +371,8 @@ dialog::backdrop {
     overflow-wrap: anywhere;
     font: inherit;
     padding: 12px;
-    background: #f2f4f8;
-    color: #182230;
+    background: var(--bg);
+    color: var(--text);
     border-radius: 8px;
 }
 .sync-conflict-dialog button {

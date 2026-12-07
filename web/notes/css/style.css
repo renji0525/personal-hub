@@ -28,6 +28,7 @@
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--surface);
+    box-shadow: var(--panel-shadow);
     overflow-wrap: anywhere;
 }
 .note-card h2 {
