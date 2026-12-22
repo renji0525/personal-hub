@@ -94,10 +94,12 @@ async function reloadLibrary(read = true) {
             if (allChannelsSaved) updateRssSyncStatus();
             else
                 setSyncStatus('一部のチャンネルを同期できませんでした。変更は端末に残っています。');
-            if (read) window.HubSync?.mark(session.userId, 'rss', syncStartedAt);
+            if (!allChannelsSaved) window.HubSync?.failed(session.userId, 'rss', syncStartedAt);
+            else if (read) window.HubSync?.mark(session.userId, 'rss', syncStartedAt);
             return allChannelsSaved;
         } catch (error) {
             if (session === authSession && generation === libraryPager.generation) {
+                window.HubSync?.failed(session.userId, 'rss', syncStartedAt);
                 setSyncStatus('同期できませんでした。ローカルの情報を表示しています。');
                 showNotification(error.message, 'error');
             }

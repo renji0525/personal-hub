@@ -204,6 +204,7 @@ async function sync() {
     if (mode || stale || !isCurrentAccount()) return;
     autoPush.start();
     const syncStartedAt = Date.now();
+    const syncScope = inventoryStorageUser();
     mode = local?.pending.length ? 'write' : 'read';
     updateControls();
     setStatusMessage('同期中…', 'syncing');
@@ -238,11 +239,12 @@ async function sync() {
                 }
             } else if (!result.unchanged) saveLocalState(BudgetLocal.create(result));
         }
-        window.HubSync?.mark(inventoryStorageUser(), 'budget', syncStartedAt);
+        window.HubSync?.mark(syncScope, 'budget', syncStartedAt);
         getElementById('discardButton').hidden = true;
         render();
         showSyncStatus();
     } catch (event) {
+        window.HubSync?.failed(syncScope, 'budget', syncStartedAt);
         window.BudgetSpaces?.handleError(event);
         setStatusMessage(
             '同期できませんでした。端末の変更は保持しています。' + event.message,

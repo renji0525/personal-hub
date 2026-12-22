@@ -599,6 +599,7 @@ async function loadBudget() {
     if (budgetBusy || !budgetSession || !sameAccount()) return;
     autoPush.start();
     const syncStartedAt = Date.now();
+    const syncScope = budgetStorageUser();
     setBusy(true);
     getElementById('status').dataset.state = 'syncing';
     getElementById('status').textContent = '同期中…';
@@ -635,11 +636,12 @@ async function loadBudget() {
                 }
             } else if (!result.unchanged) saveLocal(BudgetLocal.create(result));
         }
-        window.HubSync?.mark(budgetStorageUser(), 'budget', syncStartedAt);
+        window.HubSync?.mark(syncScope, 'budget', syncStartedAt);
         getElementById('discardButton').hidden = true;
         render();
         localStatus();
     } catch (error) {
+        window.HubSync?.failed(syncScope, 'budget', syncStartedAt);
         window.BudgetSpaces?.handleError(error);
         getElementById('status').dataset.state = 'error';
         getElementById('status').textContent =

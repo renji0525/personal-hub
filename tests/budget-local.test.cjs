@@ -62,3 +62,17 @@ test('種類の異なる操作を挟んだ編集は順序を保つ', () => {
     assert.equal(state.pending.length,3);
     assert.equal(local.view(JSON.parse(JSON.stringify(state))).entries[0].amount,2);
 });
+
+test('20件以内でも編集前後の明細が長ければ分割し、残りを次回送る', () => {
+    const entries = Array.from({length: 20}, (_, i) => ({
+        ...op(800).value, id: 'entry_000' + i, memo: '文'.repeat(200),
+        shop: '店'.repeat(80), productName: '品'.repeat(80)
+    }));
+    let state = local.create({ revision: 1, categories: BudgetModel.defaults, entries });
+    for (const e of entries) state = local.edit(state, { type: 'entrySave', value: {...e, amount: 900} });
+    const sent = local.packet(state).request.operations;
+    assert.ok(sent.length > 0 && sent.length < 20);
+    assert.ok(JSON.stringify(sent).length <= 16000);
+    const rest = local.packet({...state, pending: state.pending.slice(sent.length)}).request.operations;
+    assert.deepEqual([...sent, ...rest].map(o => o.value.id), entries.map(e => e.id));
+});

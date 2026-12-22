@@ -17,7 +17,10 @@ var HubSyncPacket = (() => {
             count--;
             length -= operationLengths[count] + 1;
         }
-        if (length > SINGLE_OPERATION_LENGTH)
+        // メモの本文とタイトルは編集前後の両方を送り、JSON化で最大6倍になる。
+        const first = candidates[0];
+        const isNote = first?.value?.kind === 'note' || first?.before?.kind === 'note';
+        if (length > (isNote ? 63000 : SINGLE_OPERATION_LENGTH))
             throw new Error('同期データが大きすぎます。内容を確認してください。');
 
         return { id: crypto.randomUUID(), count, operations: candidates.slice(0, count) };

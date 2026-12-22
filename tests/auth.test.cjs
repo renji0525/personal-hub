@@ -252,3 +252,18 @@ test('ロック待ちだけ同じ本文で最大2回再試行し、通信切断�
     s.context.fetch = async (_, options) => { calls.push(options.body); throw new TypeError('Failed to fetch'); };
     await assert.rejects(s.api.api('listsSync', {}, user)); assert.equal(calls.length, 1);
 });
+
+test('失敗した保存先の成功記録だけを無効化し、次時間帯の成功は残す', () => {
+    const s = auth(), sync = s.context.window.HubSync, start = s.clock.now;
+    sync.mark('alice', 'budget', start);
+    sync.mark('alice', 'notes', start);
+    sync.mark('bob', 'budget', start);
+    sync.failed('alice', 'budget', start);
+    assert.equal(sync.needed('alice', 'budget', true), true);
+    assert.equal(sync.needed('bob', 'budget', true), false);
+    assert.equal(sync.needed('alice', 'notes', true), false);
+    s.clock.now += 86400000;
+    sync.mark('alice', 'budget', s.clock.now);
+    sync.failed('alice', 'budget', start);
+    assert.equal(sync.needed('alice', 'budget', true), false);
+});

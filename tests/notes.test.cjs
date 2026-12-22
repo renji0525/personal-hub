@@ -25,3 +25,19 @@ test('メモを再読込・再送しても本文を保持し、長文の同期�
     const raw = JSON.stringify(packet.local), restored = local.read({ getItem: () => raw }, 'alice');
     assert.deepEqual(local.packet(restored).request, packet.request); assert.equal(local.view(restored).items[0].note.length, 5000);
 });
+
+test('長文メモの編集前後を単独で送り、次の変更と再送内容を保持する', () => {
+    for (const c of ['"', String.fromCharCode(1)]) {
+        const before = ListsModel.item(note({ title: '元', note: c.repeat(5000) }));
+        let state = local.create({ revision: 1, items: [before] });
+        state = local.edit(state, { type: 'itemSave', value: { ...before, title: '変更' } });
+        state = local.edit(state, { type: 'itemSave', value: note({ id: 'memo_item2' }) });
+        const sent = local.packet(state);
+        assert.equal(sent.request.operations.length, 1);
+        assert.equal(sent.request.operations[0].before.note, before.note);
+        assert.ok(JSON.stringify(sent.request).length > 20000);
+        assert.deepEqual(local.packet(sent.local).request, sent.request);
+        const next = local.ack(sent.local, { revision: 2, items: [sent.request.operations[0].value] }, 1);
+        assert.equal(local.packet(next).request.operations[0].value.id, 'memo_item2');
+    }
+});

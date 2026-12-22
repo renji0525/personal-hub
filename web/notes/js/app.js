@@ -136,6 +136,7 @@ async function sync() {
     if (listsBusy || !sameAccount()) return;
     autoPush.start();
     const startedAt = Date.now();
+    const syncScope = scope();
     listsBusy = true;
     controls();
     message('同期中…', 'syncing');
@@ -173,11 +174,12 @@ async function sync() {
             if (Array.isArray(result.assignees))
                 save(ListsLocal.withAssignees(listsLocal, result.assignees));
         }
-        HubSync.mark(scope(), 'notes', startedAt);
+        HubSync.mark(syncScope, 'notes', startedAt);
         getElementById('discardButton').hidden = true;
         render();
         localStatus();
     } catch (error) {
+        HubSync.failed(syncScope, 'notes', startedAt);
         BudgetSpaces.handleError(error);
         message('同期できませんでした。端末の変更は保持しています。' + error.message, 'error');
         getElementById('discardButton').hidden = error.code !== 'LISTS_CONFLICT';

@@ -324,6 +324,16 @@ window.HubSync = (() => {
             /* 保存できない場合は次回も同期する */
         }
     }
+    // 成功後に手動同期などが失敗した場合も、同じ時間帯の再表示で取得し直す。
+    function failed(userId, resource, startedAt) {
+        try {
+            const storageKey = key(userId, resource);
+            if (localStorage.getItem(storageKey) === slot(startedAt))
+                localStorage.removeItem(storageKey);
+        } catch {
+            /* 保存領域を利用できない場合も元の同期エラーを優先する */
+        }
+    }
     function autoPush(run, ready) {
         let timer,
             due = 0;
@@ -357,6 +367,7 @@ window.HubSync = (() => {
         slot,
         needed,
         mark,
+        failed,
         autoPush,
     };
 })();

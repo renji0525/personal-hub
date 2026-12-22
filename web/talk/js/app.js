@@ -160,6 +160,8 @@ function localStatus() {
 async function sync() {
     if (listsBusy || !sameAccount()) return;
     autoPush.start();
+    const startedAt = Date.now();
+    const syncScope = scope();
     listsBusy = true;
     controls();
     try {
@@ -209,9 +211,10 @@ async function sync() {
         );
         render(follow);
         getElementById('latestButton').hidden = follow || !incoming;
-        HubSync.mark(scope(), 'talk', Date.now());
+        HubSync.mark(syncScope, 'talk', startedAt);
         localStatus();
     } catch (error) {
+        HubSync.failed(syncScope, 'talk', startedAt);
         BudgetSpaces.handleError(error);
         status('同期できませんでした。端末の投稿は保持しています。' + error.message, 'error');
     } finally {
