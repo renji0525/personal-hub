@@ -69,10 +69,29 @@ test('20件以内でも編集前後の明細が長ければ分割し、残りを
         shop: '店'.repeat(80), productName: '品'.repeat(80)
     }));
     let state = local.create({ revision: 1, categories: BudgetModel.defaults, entries });
-    for (const e of entries) state = local.edit(state, { type: 'entrySave', value: {...e, amount: 900} });
+    for (const e of entries) state = local.edit(state, { type: 'entrySave', value: {...e, amount: 900, memo: '変'.repeat(200)} });
     const sent = local.packet(state).request.operations;
     assert.ok(sent.length > 0 && sent.length < 20);
     assert.ok(JSON.stringify(sent).length <= 16000);
     const rest = local.packet({...state, pending: state.pending.slice(sent.length)}).request.operations;
     assert.deepEqual([...sent, ...rest].map(o => o.value.id), entries.map(e => e.id));
+});
+
+test('20件の金額のみの編集を1要求にまとめ、再読込後も同じ内容で再送する', () => {
+    const entries = Array.from({length:20}, () => ({
+        ...op(2).value, id:crypto.randomUUID(), memo:'検'.repeat(200),
+        shop:'店'.repeat(80), productName:'品'.repeat(80), attribution:{kind:'group'}
+    }));
+    let state = local.create({revision:2, categories:BudgetModel.defaults, entries});
+    for (const e of entries) state = local.edit(state, {type:'entryRecordSave', value:{attribution:e.attribution,...e,amount:3}});
+    const sent = local.packet(state);
+    assert.ok(JSON.stringify(state.pending).length > 20000);
+    assert.ok(JSON.stringify(sent.request.operations).length < 16000);
+    assert.equal(sent.request.operations.length,20);
+    assert.ok(sent.request.operations.every(o => o.type === 'entryAmount' && o.amount === 3));
+    assert.ok(state.pending.every(o => o.value.amount === 3));
+    const restored = local.read({getItem:()=>JSON.stringify(sent.local)}, 'alice');
+    assert.deepEqual(local.packet(restored).request, sent.request);
+    const old = {...state, flight:{id:'old_full', count:1, operations:state.pending.slice(0,1)}};
+    assert.deepEqual(local.packet(old).request.operations, old.flight.operations);
 });

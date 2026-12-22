@@ -82,6 +82,14 @@ window.HubAuth = (() => {
             byte.toString(16).padStart(2, '0')
         ).join('');
     }
+    // 検証タブでのみ計測を要求。認証済みの対象者かどうかはGAS側で判定する。
+    function timingEnabled() {
+        try {
+            return sessionStorage.getItem('personal_hub_sync_timing') === '1';
+        } catch {
+            return false;
+        }
+    }
     // 通信の認証・待機上限・エラー処理を集約する。タイムアウトは保存取消を意味しない。
     async function api(action, params = {}, session = read()) {
         const controller = new AbortController();
@@ -102,6 +110,9 @@ window.HubAuth = (() => {
                 'talkLoad',
                 'talkSend',
             ].includes(action);
+            const measure = retryable && timingEnabled();
+            const queuedAt = measure ? window.HubSync?.queuedAt() : undefined;
+            const started = Date.now();
             for (let attempt = 0; ; attempt++) {
                 // GASへのプリフライトを避け、認証情報をURLに含めない
                 const response = await fetch(API_URL, {
@@ -111,6 +122,7 @@ window.HubAuth = (() => {
                     },
                     body: JSON.stringify({
                         ...params,
+                        ...(measure ? { measureSync: true } : {}),
                         action,
                         requestId,
                         token: session ? session.token : undefined,
@@ -141,6 +153,40 @@ window.HubAuth = (() => {
                     error.requestId = requestId;
                     error.code = result.code;
                     throw error;
+                }
+                if (measure && result.syncTiming) {
+                    const { syncTiming, ...data } = result;
+                    try {
+                        const stats = {
+                            action,
+                            requestId,
+                            attempts: attempt + 1,
+                            roundTripMs: Date.now() - started,
+                            ...(queuedAt != null
+                                ? { queueMs: Math.max(0, started - queuedAt) }
+                                : {}),
+                            responseChars: JSON.stringify(result).length,
+                            operations: params.operations?.length ?? params.messages?.length ?? 0,
+                        };
+                        for (const key of [
+                            'authMs',
+                            'accessMs',
+                            'readMs',
+                            'mergeMs',
+                            'journalMs',
+                            'applyMs',
+                            'flushMs',
+                            'lockWaitMs',
+                            'lockHeldMs',
+                            'elapsedMs',
+                        ]) {
+                            if (Number.isFinite(syncTiming[key])) stats[key] = syncTiming[key];
+                        }
+                        console.info('同期計測', stats);
+                    } catch {
+                        /* 計測で保存結果を変えない */
+                    }
+                    return data;
                 }
                 return result;
             }
@@ -334,28 +380,45 @@ window.HubSync = (() => {
             /* 保存領域を利用できない場合も元の同期エラーを優先する */
         }
     }
+    // 自動送信の最初のAPI呼び出しだけに、最後に送信を予約した時刻を引き渡す。
+    let activeQueueTime;
     function autoPush(run, ready) {
         let timer,
+            scheduledAt,
             due = 0;
         function arm() {
             clearTimeout(timer);
             if (!due || !ready() || navigator.onLine === false) return;
             timer = setTimeout(
                 () => {
-                    if (ready() && navigator.onLine !== false) run();
+                    if (!ready() || navigator.onLine === false) return;
+                    activeQueueTime = scheduledAt;
+                    try {
+                        run();
+                    } finally {
+                        activeQueueTime = undefined;
+                    }
                 },
                 Math.max(0, due - Date.now())
             );
         }
         function schedule() {
-            due = Date.now() + 3000;
+            scheduledAt = Date.now();
+            due = scheduledAt + 3000;
             arm();
         }
         function start() {
+            scheduledAt = undefined;
             due = 0;
             clearTimeout(timer);
         }
-        window.addEventListener('online', schedule);
+        function resume() {
+            // 復帰時は最後の編集期限を延ばさず、期限超過分だけ短い待ちで分散する。
+            const now = Date.now();
+            if (!due || due <= now) due = now + 100 + Math.floor(Math.random() * 201);
+            arm();
+        }
+        window.addEventListener('online', resume);
         return {
             schedule,
             start,
@@ -368,6 +431,7 @@ window.HubSync = (() => {
         needed,
         mark,
         failed,
+        queuedAt: () => activeQueueTime,
         autoPush,
     };
 })();

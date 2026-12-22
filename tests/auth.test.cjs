@@ -267,3 +267,60 @@ test('失敗した保存先の成功記録だけを無効化し、次時間帯�
     sync.failed('alice', 'budget', start);
     assert.equal(sync.needed('alice', 'budget', true), false);
 });
+
+test('復帰時は3秒超の保留だけ短時間で再開し、編集中の送信期限は延ばさない', () => {
+    const s = auth();
+    s.context.navigator = { onLine: false };
+    let sent = 0;
+    const queue = s.context.window.HubSync.autoPush(() => { sent++; queue.start(); }, () => true);
+    queue.schedule();
+    s.clock.now += 4000;
+    s.context.navigator.onLine = true;
+    s.handlers.online();
+    const delay = s.timers.at(-1).delay;
+    assert.ok(delay >= 100 && delay <= 300);
+    s.handlers.online();
+    assert.equal(s.timers.at(-1).delay,delay);
+    s.timers.at(-1).callback();
+    assert.equal(sent,1);
+    s.context.navigator.onLine = false;
+    queue.schedule();
+    s.clock.now += 1700;
+    s.context.navigator.onLine = true;
+    s.handlers.online();
+    assert.equal(s.timers.at(-1).delay,1300);
+    queue.schedule();
+    assert.equal(s.timers.at(-1).delay,3000);
+});
+
+test('計測はタブの指定時だけ要求し、本文や返却された未知の項目をログに残さない', async () => {
+    const s=auth(), user=session(), requests=[], logs=[];
+    s.context.console={info:(label,data)=>logs.push(data)};
+    s.context.fetch=async (_,o)=>{
+        const request=JSON.parse(o.body); requests.push(request);
+        return {ok:true,json:async()=>({status:'ok',items:['非公開本文'],...(request.measureSync ? {syncTiming:{readMs:12,unexpected:'非公開'}}:{})})};
+    };
+    await s.api.api('notesLoad',{},user);
+    assert.equal(requests[0].measureSync,undefined);
+    s.context.sessionStorage.setItem('personal_hub_sync_timing','1');
+    const r=await s.api.api('notesLoad',{},user);
+    assert.equal(requests[1].measureSync,true);
+    assert.equal(r.syncTiming,undefined);
+    assert.equal(logs.length,1);
+    assert.equal(logs[0].readMs,12);
+    assert.equal(logs[0].queueMs, undefined);
+    s.context.navigator = { onLine: true };
+    let sent;
+    const queue = s.context.window.HubSync.autoPush(() => {
+        queue.start();
+        sent = s.api.api('notesSync', {}, user);
+    }, () => true);
+    queue.schedule();
+    s.clock.now += 3100;
+    s.timers.at(-1).callback();
+    await sent;
+    assert.equal(logs[1].queueMs, 3100);
+    await s.api.api('notesLoad', {}, user);
+    assert.equal(logs[2].queueMs, undefined);
+    assert.ok(!JSON.stringify(logs).includes('非公開') && !JSON.stringify(logs).includes(user.token));
+});

@@ -91,10 +91,32 @@ var BudgetLocal = (() => {
         });
         return next;
     }
+    // 画面・競合処理には完全な操作を残し、送信する金額だけの編集を小さくする。
+    function compactAmount(operation) {
+        const { type, before, value } = operation;
+        if (
+            !['entrySave', 'entryDetailsSave', 'entryRecordSave'].includes(type) ||
+            !before ||
+            before.amount === value.amount ||
+            Object.keys(before).length !== Object.keys(value).length
+        )
+            return operation;
+
+        // 保存済み明細とフォームではキーの並びが異なる。省略・空欄への変更も区別する。
+        for (const key of Object.keys(before)) {
+            if (
+                key !== 'amount' &&
+                (!Object.hasOwn(value, key) ||
+                    JSON.stringify(before[key]) !== JSON.stringify(value[key]))
+            )
+                return operation;
+        }
+        return { type: 'entryAmount', before, amount: value.amount };
+    }
     // 送信単位を固定する。同じIDと本文を保持し、応答喪失後の重複適用を防ぐ。
     function packet(local) {
         const packet = syncPacket.packet(local, (base, operations) =>
-            merge.prepare(base, operations, BudgetModel.apply)
+            merge.prepare(base, operations, BudgetModel.apply).map(compactAmount)
         );
         views.set(packet.local, view(local));
         return packet;
