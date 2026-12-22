@@ -340,6 +340,49 @@
                     ><span class="tool-open" aria-hidden="true">→</span></a
                 >
             </nav>
+            <section id="accountSettings" aria-labelledby="settingsTitle" hidden>
+                <h2 id="settingsTitle">アカウント設定</h2>
+                <button id="deleteAccountButton" type="button" class="quiet" aria-haspopup="dialog"
+                    >アカウント削除</button
+                >
+            </section>
+            <dialog
+                id="deleteAccountDialog"
+                aria-labelledby="deleteTitle"
+                aria-describedby="deleteWarning"
+            >
+                <form id="deleteAccountForm">
+                    <h2 id="deleteTitle">本当にアカウントを削除しますか？</h2>
+                    <p id="deleteWarning"
+                        ><strong id="deleteUser"></strong>
+                        の個人データと、本人だけが使う所有スペースを削除します。<strong
+                            >元に戻せません。同じIDでの再登録もできません。</strong
+                        ></p
+                    >
+                    <p
+                        >他の人が所有するスペースからは退出します。共有済みの記録や投稿は残ります。所有スペースの参加者・招待は先に解除してください。</p
+                    >
+                    <p
+                        >全端末のログインが無効になります。このブラウザの未送信データも削除されます。別端末の保存データは端末側で消去してください。</p
+                    >
+                    <label
+                        >現在のパスワード<input
+                            type="password"
+                            id="deletePassword"
+                            autocomplete="current-password"
+                            required
+                            minlength="8"
+                            maxlength="128"
+                    /></label>
+                    <p role="alert" id="deleteError"></p>
+                    <div class="actions">
+                        <button class="quiet" type="button" id="cancelDelete" autofocus
+                            >キャンセル</button
+                        >
+                        <button type="submit" id="confirmDelete">削除する</button>
+                    </div>
+                </form>
+            </dialog>
         </main>
     </body>
 </html>

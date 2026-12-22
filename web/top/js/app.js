@@ -4,6 +4,10 @@ const form = document.getElementById('accountForm');
 const status = document.getElementById('accountStatus');
 const tools = document.getElementById('tools');
 const logout = document.getElementById('logoutButton');
+const settings = document.getElementById('accountSettings');
+const deletionDialog = document.getElementById('deleteAccountDialog');
+const deletionForm = document.getElementById('deleteAccountForm');
+const deletionError = document.getElementById('deleteError');
 let accountBusy = false;
 const resetForm = document.getElementById('resetPasswordForm');
 let temporaryMode = false,
@@ -37,6 +41,8 @@ function renderAccount(session, message) {
     resetForm.hidden = !!session || !resetSession;
     tools.hidden = !session;
     logout.hidden = !session;
+    settings.hidden = !session;
+    if (deletingSession && deletingSession.token !== session?.token) resetDeletion();
     status.textContent =
         message || (session ? session.userId + ' としてログイン中' : 'ログインしてください。');
 }
@@ -49,6 +55,10 @@ function setAccountBusy(value) {
         element.disabled = value;
     });
     logout.disabled = value;
+    document.getElementById('deleteAccountButton').disabled = value;
+    deletionForm.querySelectorAll('input,button').forEach((el) => {
+        el.disabled = value;
+    });
 }
 // 入力を確認して認証し、成功・失敗に応じてセッションと表示を更新する。
 async function signIn(action) {
@@ -139,3 +149,67 @@ logout.addEventListener('click', async () => {
 });
 window.addEventListener('hub-auth-changed', (event) => renderAccount(event.detail));
 window.addEventListener('pageshow', checkAccount);
+
+// 確認中に別タブでログイン先が変わった場合、前の確認を引き継がない。
+let deletingSession = null;
+function resetDeletion() {
+    deletionForm.reset();
+    deletionError.textContent = '';
+    deletingSession = null;
+    if (deletionDialog.open) deletionDialog.close();
+}
+document.getElementById('deleteAccountButton').addEventListener('click', () => {
+    const session = HubAuth.read();
+    if (accountBusy || !session) return;
+    resetDeletion();
+    deletingSession = session;
+    document.getElementById('deleteUser').textContent = session.userId;
+    deletionDialog.showModal();
+});
+document.getElementById('cancelDelete').addEventListener('click', () => {
+    if (!accountBusy) resetDeletion();
+});
+deletionDialog.addEventListener('cancel', (event) => {
+    event.preventDefault();
+    if (!accountBusy) resetDeletion();
+});
+deletionForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const session = deletingSession;
+    if (accountBusy || !session || !deletionDialog.open) return;
+    if (session.token !== HubAuth.read()?.token) {
+        resetDeletion();
+        checkAccount();
+        return;
+    }
+    if (!deletionForm.reportValidity()) return;
+    const password = document.getElementById('deletePassword');
+    const button = document.getElementById('confirmDelete');
+    setAccountBusy(true);
+    button.textContent = '削除中…';
+    deletionError.textContent = '';
+    try {
+        const pending = HubAuth.deleteAccount(session, password.value);
+        password.value = '';
+        const cleared = await pending;
+        resetDeletion();
+        if (!HubAuth.read()) {
+            form.reset();
+            renderAccount(
+                null,
+                cleared
+                    ? 'アカウントを削除しました。'
+                    : 'アカウントを削除しました。ブラウザの保存データを消去してください。'
+            );
+        }
+    } catch (error) {
+        if (deletionDialog.open && session.token === HubAuth.read()?.token) {
+            deletionError.textContent = error.message;
+        } else renderAccount(HubAuth.read());
+    } finally {
+        password.value = '';
+        button.textContent = '削除する';
+        setAccountBusy(false);
+        if (deletionDialog.open) password.focus();
+    }
+});

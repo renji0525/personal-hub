@@ -324,3 +324,47 @@ test('計測はタブの指定時だけ要求し、本文や返却された未�
     assert.equal(logs[2].queueMs, undefined);
     assert.ok(!JSON.stringify(logs).includes('非公開') && !JSON.stringify(logs).includes(user.token));
 });
+
+test('削除の失敗時はログインを保持し、成功時は対象の個人・共有キャッシュだけ消す', async () => {
+    const s = auth(), user = session();
+    const mine = ['personal_hub_budget_v1:alice', 'personal_hub_lists_v1:notes:alice:space:example1',
+        'personal_hub_talk_v1:alice:space:example1', 'personal_hub_sync_slot:notes:notes:alice',
+        'personal_hub_budget_space:alice:lists', 'yt_rss_user:alice'];
+    s.storage.set('personal_hub_session', JSON.stringify(user));
+    Object.defineProperty(s.context.localStorage, 'length', { get: () => s.storage.size });
+    s.context.localStorage.key = i => [...s.storage.keys()][i];
+    for (const key of mine) {
+        s.storage.set(key, 'data');
+        s.storage.set(key.replace('alice', 'alice2'), 'other');
+    }
+    let accepted = false;
+    s.context.fetch = async (_, options) => {
+        const data = JSON.parse(options.body);
+        assert.equal(data.action, 'deleteAccount');
+        assert.equal(data.confirm, true);
+        assert.equal(data.token, user.token);
+        return { ok: true, json: async () => accepted ? {status:'ok'} : {status:'error',message:'拒否'} };
+    };
+    await assert.rejects(s.api.deleteAccount(user, 'wrongpass'), /拒否/);
+    assert.equal(s.api.read().token, user.token);
+    for (const key of mine) assert.equal(s.storage.get(key), 'data');
+    accepted = true;
+    assert.equal(await s.api.deleteAccount(user, 'test-only'), true);
+    assert.equal(s.api.read(), null);
+    for (const key of mine) {
+        assert.equal(s.storage.has(key), false);
+        assert.equal(s.storage.get(key.replace('alice', 'alice2')), 'other');
+    }
+});
+
+test('削除応答を待っている間に切り替わった別セッションを解除しない', async () => {
+    const s = auth(), user = session(), next = session('bob','b'.repeat(64));
+    s.storage.set('personal_hub_session',JSON.stringify(user));
+    s.context.fetch = async () => {
+        s.storage.set('personal_hub_session',JSON.stringify(next));
+        return {ok:true,json:async()=>({status:'ok'})};
+    };
+    await s.api.deleteAccount(user, 'test-only');
+    assert.equal(s.api.read().token, next.token);
+    await assert.rejects(s.api.deleteAccount(user, 'test-only'), /ログイン状態/);
+});

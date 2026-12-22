@@ -243,3 +243,54 @@ small {
         height: 38px;
     }
 }
+
+#accountSettings:not([hidden]) {
+    margin-top: var(--section-gap);
+    padding: 18px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-top: 1px solid var(--line);
+}
+#settingsTitle {
+    font-size: 1rem;
+    margin: 0;
+}
+#deleteAccountButton,
+#deleteError,
+#deleteWarning strong {
+    color: var(--danger);
+}
+#deleteAccountForm {
+    display: grid;
+    gap: 16px;
+}
+#deleteAccountForm :is(h2, p) {
+    margin: 0;
+}
+#deleteAccountForm p {
+    font-size: 0.94rem;
+    line-height: 1.65;
+}
+#deleteAccountForm label {
+    display: grid;
+    gap: 6px;
+}
+#deleteAccountForm .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+#deleteError:empty {
+    display: none;
+}
+#confirmDelete {
+    background: #a32c27;
+    color: white;
+    border-color: transparent;
+}
+#confirmDelete:hover {
+    background: #85211e;
+}

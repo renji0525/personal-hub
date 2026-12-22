@@ -286,6 +286,47 @@ window.HubAuth = (() => {
             session
         );
     }
+    // この利用者の個人・共有キャッシュだけを削除する。似たIDや他アプリの保存領域は残す。
+    function clearAccountData(userId) {
+        const keys = [
+            'personal_hub_budget_v1',
+            'personal_hub_lists_v1',
+            'personal_hub_lists_v1:notes',
+            'personal_hub_talk_v1',
+            'personal_hub_sync_slot:budget',
+            'personal_hub_sync_slot:lists',
+            'personal_hub_sync_slot:notes:notes',
+            'personal_hub_sync_slot:talk',
+            'personal_hub_sync_slot:rss',
+            'personal_hub_budget_space',
+            'personal_hub_space_tabs',
+            'yt_rss_pending_channels',
+            'yt_rss_pending_watched',
+            'yt_rss_watched_migrated',
+            'yt_rss_user',
+        ].map((prefix) => prefix + ':' + userId);
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+            const key = localStorage.key(i);
+            if (
+                key &&
+                (keys.some((base) => key === base || key.startsWith(base + ':space:')) ||
+                    key.startsWith('personal_hub_budget_space:' + userId + ':'))
+            )
+                localStorage.removeItem(key);
+        }
+    }
+    async function deleteAccount(session, password) {
+        if (!session || read()?.token !== session.token)
+            throw new Error('ログイン状態を確認してください。');
+        await api('deleteAccount', { userId: session.userId, password, confirm: true }, session);
+        clear(session);
+        try {
+            clearAccountData(session.userId);
+            return true;
+        } catch {
+            return false;
+        }
+    }
     async function signOut(session = read()) {
         // 端末を先に解除し、ページ遷移後もサーバー無効化の送信を継続する
         const pending = session ? api('logout', {}, session) : Promise.resolve();
@@ -342,6 +383,7 @@ window.HubAuth = (() => {
         temporarySignIn,
         resetPassword,
         signOut,
+        deleteAccount,
         protect,
     };
 })();
